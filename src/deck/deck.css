@@ -1,0 +1,431 @@
+/* The phone command deck: a small glowing screen over a panel of backlit keys.
+   Colours arrive as custom properties from themes.ts. */
+
+@property --burn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.deck {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --burn: 0;
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--deck-h, 100dvh);
+  display: flex;
+  flex-direction: column;
+  background: #08080a;
+  color: var(--text);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: --burn 1.3s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.deck[data-mode='parchment'] {
+  --burn: 1;
+}
+
+/* ---------- top bar ---------- */
+
+.deck-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b6b73;
+}
+
+.deck-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--key-hi);
+  box-shadow: 0 0 8px var(--crt-glow);
+  animation: deck-led 3.2s ease-in-out infinite;
+}
+
+.deck-title {
+  flex: 1;
+}
+
+.deck-bar-button {
+  padding: 4px 9px;
+  border: 1px solid #26262b;
+  border-radius: 999px;
+  color: #8b8b94;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  background: #101013;
+}
+
+.deck-bar-button:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- the screen ---------- */
+
+.deck-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--crt-glow) 16%, var(--crt-bg)) 0%, var(--crt-bg) 70%);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 0 3px #17171b,
+    0 0 34px -6px var(--crt-glow);
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1),
+    filter 0.5s ease-out;
+}
+
+.deck[data-power='off'] .deck-screen {
+  transform: scale(1, 0.004);
+  filter: brightness(6);
+  transition-duration: 0.32s;
+}
+
+.deck-thread {
+  position: absolute;
+  inset: 0;
+  padding: 16px 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  text-shadow: 0 0 7px var(--glow);
+  transition: color 0.9s ease;
+}
+
+.deck-thread::-webkit-scrollbar {
+  display: none;
+}
+
+.deck-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 1.55em;
+}
+
+.deck-pre {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  font-size: 11px;
+  line-height: 1.3;
+  min-height: 1.3em;
+  scrollbar-width: none;
+}
+
+.t-text { color: var(--text); }
+.t-dim { color: var(--dim); }
+.t-accent { color: var(--accent); }
+.t-hi { color: var(--hi); font-weight: 500; }
+.t-user { color: var(--user); }
+.t-path { color: var(--path); }
+.t-warn { color: var(--warn); }
+.t-error { color: var(--error); }
+.t-ok { color: var(--ok); }
+
+.deck-link {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  white-space: inherit;
+  overflow-wrap: inherit;
+}
+
+.deck-link:active {
+  background: var(--accent);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+.deck-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--hi);
+  box-shadow: 0 0 8px var(--glow);
+  animation: deck-blink 1.06s steps(1) infinite;
+}
+
+.deck-working .deck-cursor {
+  animation-duration: 0.3s;
+  opacity: 0.7;
+}
+
+/* scanlines, vignette, and a reflection that follows the tilt of the phone */
+.deck-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      70% 50% at calc(30% - var(--tilt-x) * 22%) calc(12% - var(--tilt-y) * 14%),
+      rgba(255, 255, 255, 0.075),
+      transparent 70%
+    ),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.26) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 60px 14px rgba(0, 0, 0, 0.72);
+  animation: deck-flicker 5s linear infinite;
+  transition: opacity 0.9s ease;
+}
+
+/* ---------- parchment, for the bard ---------- */
+
+.deck-paper,
+.deck-ember {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.deck-paper {
+  background:
+    radial-gradient(90% 70% at 25% 12%, rgba(255, 214, 150, 0.5), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #e6d4a8;
+  box-shadow: inset 0 0 70px 10px rgba(92, 58, 20, 0.55);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 108%,
+    #000 calc(var(--burn) * 160% - 14%),
+    transparent calc(var(--burn) * 160%)
+  );
+  mask-image: radial-gradient(
+    circle at 50% 108%,
+    #000 calc(var(--burn) * 160% - 14%),
+    transparent calc(var(--burn) * 160%)
+  );
+  animation: deck-candle 2.6s ease-in-out infinite;
+}
+
+.deck-ember {
+  background: radial-gradient(
+    circle at 50% 108%,
+    transparent calc(var(--burn) * 160% - 7%),
+    rgba(60, 20, 0, 0.9) calc(var(--burn) * 160% - 3%),
+    #ff8a1e calc(var(--burn) * 160% - 0.5%),
+    #ffd27a calc(var(--burn) * 160%),
+    transparent calc(var(--burn) * 160% + 2.5%)
+  );
+  mix-blend-mode: screen;
+}
+
+.deck[data-mode='parchment'] .deck-thread {
+  text-shadow: none;
+}
+
+.deck[data-mode='parchment'] .deck-line:not(.deck-pre) {
+  font-family: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+
+.deck[data-mode='parchment'] .deck-glass {
+  opacity: 0;
+}
+
+.deck[data-mode='parchment'] .deck-cursor {
+  width: 2px;
+  box-shadow: none;
+}
+
+/* ---------- effects ---------- */
+
+.deck[data-effect='jolt'] .deck-thread {
+  animation: deck-jolt 0.36s steps(6) both;
+}
+
+.deck[data-effect='melt'] .deck-thread {
+  animation: deck-melt 2.1s cubic-bezier(0.6, 0, 0.9, 0.4) forwards;
+}
+
+/* ---------- the deck of keys ---------- */
+
+.deck-tray {
+  padding: 10px 0 calc(env(safe-area-inset-bottom) + 10px);
+  background: linear-gradient(#0c0c0f, #060608);
+}
+
+.deck-keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: max-content;
+  gap: 8px;
+  padding: 2px 14px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.deck-keys::-webkit-scrollbar {
+  display: none;
+}
+
+.deck-key {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid #2a2a30;
+  border-bottom-color: #0b0b0d;
+  border-radius: 9px;
+  background: linear-gradient(#1d1d22, #121215);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 0 #020203;
+  color: var(--key);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  text-shadow: 0 0 9px var(--crt-glow);
+  scroll-snap-align: start;
+  transition:
+    transform 0.06s ease,
+    box-shadow 0.06s ease,
+    opacity 0.2s ease;
+}
+
+.deck-key[data-kind='primary'] {
+  border-color: color-mix(in srgb, var(--key) 55%, #2a2a30);
+  background: linear-gradient(color-mix(in srgb, var(--key) 24%, #1d1d22), color-mix(in srgb, var(--key) 12%, #121215));
+  color: var(--key-hi);
+}
+
+.deck-key[data-kind='quiet'] {
+  color: #8b8b94;
+  text-shadow: none;
+}
+
+.deck-key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 0 #020203,
+    0 0 16px -2px var(--crt-glow);
+}
+
+.deck-key:disabled {
+  opacity: 0.35;
+}
+
+.deck-entry {
+  display: flex;
+  gap: 8px;
+  margin: 0 14px;
+}
+
+.deck-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid #222227;
+  border-radius: 9px;
+  background: #0d0d10;
+  color: var(--key-hi);
+  font: inherit;
+  font-size: 16px; /* anything smaller makes iOS zoom the page on focus */
+  outline: none;
+}
+
+.deck-input::placeholder {
+  color: #55555d;
+}
+
+.deck-input:focus {
+  border-color: color-mix(in srgb, var(--key) 60%, #222227);
+  box-shadow: 0 0 14px -4px var(--crt-glow);
+}
+
+.deck-send {
+  width: 46px;
+  border: 1px solid #2a2a30;
+  border-radius: 9px;
+  background: linear-gradient(#1d1d22, #121215);
+  color: var(--key-hi);
+  font-size: 18px;
+}
+
+.deck-send:disabled {
+  opacity: 0.3;
+}
+
+@keyframes deck-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes deck-led {
+  50% { opacity: 0.45; }
+}
+
+@keyframes deck-flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 1; }
+  48% { opacity: 0.9; }
+  50% { opacity: 1; }
+  83% { opacity: 0.94; }
+}
+
+@keyframes deck-candle {
+  0%, 100% { filter: brightness(1); }
+  30% { filter: brightness(0.955); }
+  55% { filter: brightness(1.02); }
+  80% { filter: brightness(0.97); }
+}
+
+@keyframes deck-jolt {
+  0% { transform: translateX(0); filter: none; }
+  20% { transform: translateX(-7px) skewX(4deg); filter: hue-rotate(25deg) brightness(1.5); }
+  40% { transform: translateX(6px) skewX(-3deg); }
+  60% { transform: translateX(-3px); filter: brightness(1.25); }
+  80% { transform: translateX(2px); }
+  100% { transform: translateX(0); filter: none; }
+}
+
+@keyframes deck-melt {
+  0% { transform: none; filter: none; opacity: 1; }
+  100% { transform: translateY(46%) scaleY(1.9); filter: blur(7px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck,
+  .deck-screen,
+  .deck-thread {
+    transition: none;
+  }
+
+  .deck-glass,
+  .deck-paper,
+  .deck-led,
+  .deck[data-effect] .deck-thread {
+    animation: none;
+  }
+}

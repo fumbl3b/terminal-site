@@ -1,0 +1,103 @@
+/* The plain page. Deliberately almost unstyled: a white page, a serif, blue links. */
+
+.plain {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  background: #fff;
+  color: #000;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.plain h1 {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 2.1rem;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plain-sub {
+  margin: 0.25rem 0 1.5rem;
+  text-align: center;
+}
+
+.plain h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.plain p {
+  margin: 0 0 0.9rem;
+}
+
+.plain a,
+.plain button {
+  color: #0000ee;
+  text-decoration: underline;
+}
+
+.plain a:visited {
+  color: #551a8b;
+}
+
+.plain button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plain-links {
+  columns: 2;
+  column-gap: 2rem;
+  margin: 0 0 1.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.plain-links li {
+  margin-bottom: 0.45rem;
+  break-inside: avoid;
+}
+
+.plain dt {
+  font-weight: bold;
+}
+
+.plain dd {
+  margin: 0 0 0.75rem;
+}
+
+.plain table {
+  border-collapse: collapse;
+}
+
+.plain td {
+  padding: 0.1rem 2rem 0.1rem 0;
+  vertical-align: top;
+}
+
+.plain-foot {
+  margin-top: 2.5rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.plain ::selection {
+  color: #fff;
+  background: #0000ee;
+}
+
+@media (max-width: 30rem) {
+  .plain-links {
+    columns: 1;
+  }
+}

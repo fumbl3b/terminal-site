@@ -2,35 +2,56 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#000000" />
     <meta
       name="description"
-      content="Portfolio terminal for Harry Winkler — founding developer and software engineer focused on AI-powered product experiences."
+      content="Harry Winkler, software engineer in Philadelphia. A terminal you can poke at, with a tiny Shakespeare GPT running inside it."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://fumblebee.site/" />
-    <meta property="og:title" content="Harry Winkler — Product Engineer & Founding Developer" />
+    <meta property="og:title" content="Harry Winkler · fumblebee.site" />
     <meta
       property="og:description"
-      content="Explore projects, mobile engineering highlights, and AI experiments from Harry Winkler. Built as a terminal-first experience."
+      content="A terminal you can poke at: projects, notes, and a tiny Shakespeare GPT that runs in your browser."
     />
-    <meta property="og:image" content="https://fumblebee.site/social-card.jpg" />
+    <meta property="og:image" content="https://fumblebee.site/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@harryrwinkler" />
-    <meta name="twitter:title" content="Harry Winkler — Product Engineer & Founding Developer" />
+    <meta name="twitter:title" content="Harry Winkler · fumblebee.site" />
     <meta
       name="twitter:description"
-      content="Full-stack and mobile specialist blending founder energy with thoughtful engineering craft."
+      content="A terminal you can poke at: projects, notes, and a tiny Shakespeare GPT that runs in your browser."
     />
-    <meta name="twitter:image" content="https://fumblebee.site/social-card.jpg" />
+    <meta name="twitter:image" content="https://fumblebee.site/og.png" />
     <link rel="canonical" href="https://fumblebee.site/" />
     <link rel="preconnect" href="https://plausible.io" />
     <script defer data-domain="fumblebee.site" src="https://plausible.io/js/script.outbound-links.js"></script>
-    <title>Harry Winkler - Portfolio</title>
+    <title>Harry Winkler · fumblebee.site</title>
+    <style>
+      html, body { margin: 0; background: #000; }
+      .static { max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem; color: #7ee69b; font: 15px/1.6 ui-monospace, Menlo, monospace; }
+      .static a { color: #c8ffd8; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app starts, and to anything that does not run JavaScript. -->
+      <div class="static">
+        <h1>Harry Winkler</h1>
+        <p>Software engineer in Philadelphia. I build agentic workflows: the harnesses, skills and guardrails that let coding agents do real work.</p>
+        <p>
+          This site is an interactive terminal: projects, notes, a guestbook, and a tiny Shakespeare GPT
+          (<a href="https://github.com/fumbl3b/bardlet">bardlet</a>) that runs in your browser.
+        </p>
+        <p>
+          <a href="https://github.com/fumbl3b">GitHub</a> · <a href="https://linkedin.com/in/harry-winkler">LinkedIn</a> ·
+          <a href="mailto:harry@fumblebee.site">harry@fumblebee.site</a>
+        </p>
+        <noscript><p>The terminal needs JavaScript. Everything above works without it.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

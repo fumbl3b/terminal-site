@@ -1,14 +1,14 @@
-export type SkillCategory = {
+export type FocusArea = {
   title: string;
-  items: string[];
+  text: string;
 };
 
 export type ExperienceItem = {
   company: string;
-  role: string;
-  period: string;
-  location: string;
-  responsibilities: string[];
+  /** First year there. */
+  from: number;
+  /** Last year there; leave out for a current job. */
+  to?: number;
 };
 
 export type Project = {
@@ -22,78 +22,54 @@ export type Project = {
 
 export const profile = {
   name: 'Harry Winkler',
-  tagLine: 'Founding Developer • Software Engineer • AI tinkerer',
+  tagLine: 'Software engineer, Philadelphia',
+  // The opening paragraph of the plain page.
   heroSummary:
-    'Full-stack product builder with a sweet spot for shipping polished mobile and AI-driven experiences. I mix pragmatic engineering with founder energy to take products from napkin sketch to production.',
-  about:
-    'Dynamic and results-driven Software Engineer and Founding Developer with extensive experience in full-stack, mobile, and cloud platforms. Specializes in designing and developing scalable, secure mobile applications for iOS and Android using Swift, Objective-C, Java, and Kotlin. Proven expertise in leading end-to-end product development and cloud deployment with AWS and GCP. Adept at Agile/Scrum methodologies, DevSecOps, and CI/CD pipelines. Successfully delivered high-quality mobile applications, optimizing performance and ensuring compliance with app store guidelines.',
+    'I build agentic workflows: the harnesses, skills and guardrails that let coding agents do real work in real codebases. Before that I spent years shipping Android and full-stack products. On the side I train very small language models from scratch to see how they work.',
+  // Printed by `about`, one paragraph per entry. `backticks` become runnable commands.
+  about: [
+    "i'm harry. software engineer, philadelphia.",
+    'i spent a few years building android apps for banks, which taught me kotlin and patience. then i built resum8, an ai resume optimizer, from an empty repo to something people paid for.',
+    "these days i mostly want to know how language models actually work, so i trained a tiny shakespeare one from scratch on my laptop. it's running in this terminal. type `bard` and ask it something. it understands very little, which i find relatable.",
+    "this site is a terminal because i like terminals. if you don't, `plain` has the normal version.",
+  ],
   location: 'Philadelphia, PA',
-  availability: 'Open to impactful product engineering roles and advisory work.'
+  // shown as a badge on the plain page when set, e.g. 'open to new roles'
+  availability: '',
 };
 
-export const skills: SkillCategory[] = [
+// What the work is about these days. Printed by `skills` and listed on the plain page.
+export const focus: FocusArea[] = [
   {
-    title: 'Programming Languages',
-    items: ['Kotlin', 'Java', 'Swift', 'Objective-C', 'TypeScript', 'Python', 'JavaScript'],
+    title: 'Agentic workflows',
+    text: 'Designing multi-step work that coding agents can run end to end, and working out where a person still needs to be in the loop.',
   },
   {
-    title: 'Mobile Platforms',
-    items: [
-      'Android SDK',
-      'Jetpack Compose',
-      'SwiftUI',
-      'React Native',
-      'RoomDB',
-      'Retrofit',
-      'Coroutines',
-    ],
+    title: 'Harnesses and skills',
+    text: 'Packaging what a team knows into skills, tools and guardrails, so an agent can be useful in a real codebase instead of a demo.',
   },
   {
-    title: 'Web & Backend',
-    items: ['React', 'Next.js', 'Node.js', 'Express', 'Flask', 'Django', 'Spring Boot'],
+    title: 'Personal agents',
+    text: 'I run my own always-on assistant that I can text or call.',
   },
   {
-    title: 'Cloud & Data',
-    items: ['AWS', 'GCP', 'Docker', 'Kubernetes', 'PostgreSQL', 'MongoDB', 'Redis', 'Supabase'],
+    title: 'Models from scratch',
+    text: 'Bardlet, a 4.8M-parameter Shakespeare GPT, written and trained on a laptop to learn how these things actually work.',
   },
   {
-    title: 'DevOps & Tooling',
-    items: ['GitHub Actions', 'Jenkins', 'Terraform', 'SonarQube', 'GraphQL', 'REST'],
+    title: 'Shipping product',
+    text: 'Years of Android and full-stack work before any of this. Kotlin, TypeScript and Python, mostly.',
   },
 ];
 
+// Companies and years only, newest first. The details live on LinkedIn.
 export const experiences: ExperienceItem[] = [
-  {
-    company: 'Fumble Labs',
-    role: 'Founding Developer',
-    period: 'Jan 2024 – Present',
-    location: 'Philadelphia, PA',
-    responsibilities: [
-      'Bootstrapped Resum8, an AI resume optimizer, from prototype to revenue with Flask, Next.js, PostgreSQL, and Render/Vercel deployments.',
-      'Shipped ATS keyword intelligence, job description parsing, and LaTeX PDF generation with a Lean but testable stack.',
-      'Implemented secrets management, job queues, and CI/CD workflows to keep a tiny team shipping safely.',
-    ],
-  },
-  {
-    company: 'JPMorgan Chase & Co.',
-    role: 'Software Engineer II, Reference Data',
-    period: 'Aug 2023 – Jun 2024',
-    location: 'Wilmington, DE',
-    responsibilities: [
-      'Modernized legacy Java services with Kotlin + Spring Boot layers, improving reliability and reducing compute spend.',
-      'Partnered with product and data stewards to deliver React front-ends and REST APIs that serve thousands of internal users.',
-    ],
-  },
-  {
-    company: 'Wells Fargo',
-    role: 'Android Developer',
-    period: 'Dec 2021 – Jul 2023',
-    location: 'Remote / San Francisco, CA',
-    responsibilities: [
-      'Rebuilt the flagship Android experience in native Kotlin, replacing WebView flows and improving Core Web Vitals by 25%.',
-      'Led Compose adoption, architected modular feature squads, and wired analytics/monitoring for every feature launch.',
-    ],
-  },
+  { company: 'Comcast', from: 2026 },
+  { company: 'Fumble Labs', from: 2022 },
+  { company: 'JPMorgan Chase', from: 2023, to: 2024 },
+  { company: 'Wells Fargo', from: 2021, to: 2023 },
+  { company: 'Saxbys', from: 2019, to: 2020 },
+  { company: 'La Colombe', from: 2014, to: 2019 },
 ];
 
 export const projects: Project[] = [
@@ -115,6 +91,7 @@ export const projects: Project[] = [
 export const contactLinks = [
   { label: 'Email', href: 'mailto:harry@fumblebee.site' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/harry-winkler' },
+  { label: 'GitHub', href: 'https://github.com/fumbl3b' },
 ];
 
 export const resumeAsset = {

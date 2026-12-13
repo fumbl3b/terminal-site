@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-13T20:13:22.961Z",
+  "user": "fumbl3b",
+  "repos": [
+    {
+      "name": "bardlet",
+      "description": "A tiny Shakespeare GPT trained from scratch on a laptop, with an old-school terminal game to chat with it",
+      "language": "Python",
+      "pushedAt": "2026-11-22T20:39:20Z",
+      "stars": 0,
+      "url": "https://github.com/fumbl3b/bardlet",
+      "homepage": "",
+      "readme": "A tiny GPT, written and trained from scratch on a laptop, that you can chat with through an old-school terminal game."
+    }
+  ],
+  "commits": [
+    {
+      "repo": "bardlet",
+      "sha": "cc79195",
+      "message": "Publish v2 model (val loss 1.46), top-k sampling, and gpt6.py training script",
+      "date": "2026-11-22T20:39:05Z"
+    },
+    {
+      "repo": "bardlet",
+      "sha": "e02d49e",
+      "message": "Ignore local experiment weights",
+      "date": "2026-11-22T17:56:28Z"
+    },
+    {
+      "repo": "bardlet",
+      "sha": "babe043",
+      "message": "Add clone URL to README",
+      "date": "2026-11-22T17:55:52Z"
+    },
+    {
+      "repo": "bardlet",
+      "sha": "8da7bb0",
+      "message": "Ye Olde Bard: a tiny Shakespeare GPT with a terminal game front end",
+      "date": "2026-11-22T17:55:01Z"
+    },
+    {
+      "repo": "terminal-site",
+      "sha": "e84597e",
+      "message": "Merge pull request #3 from fumbl3b/2025-10-31-k1w5-cDgV0",
+      "date": "2025-10-31T15:55:36Z"
+    },
+    {
+      "repo": "terminal-site",
+      "sha": "f550773",
+      "message": "Update job descriptions and resume link",
+      "date": "2025-10-31T15:55:24Z"
+    },
+    {
+      "repo": "terminal-site",
+      "sha": "e31bbff",
+      "message": "Merge pull request #2 from fumbl3b/changes",
+      "date": "2025-07-25T17:56:46Z"
+    },
+    {
+      "repo": "terminal-site",
+      "sha": "fb3e6f1",
+      "message": "some changes",
+      "date": "2025-07-25T17:15:09Z"
+    },
+    {
+      "repo": "terminal-site",
+      "sha": "6692c64",
+      "message": "Merge pull request #1 from fumbl3b/changes",
+      "date": "2025-07-23T21:47:52Z"
+    }
+  ]
+}
