@@ -33,6 +33,8 @@ h1{margin:0;position:fixed;z-index:2;left:0;right:0;top:max(2vh,env(safe-area-in
 #modes{display:none;position:fixed;z-index:2;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));gap:10px;justify-content:center}body[data-intro=in] #modes{display:flex}
 #designs{list-style:none;margin:4px 0;padding:0;width:100%;display:grid;gap:4px}#designs li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;text-align:left;padding:5px 0}#designs small{display:block;font-size:15px;color:var(--soft);line-height:1.2}#designs strong{font-weight:500;font-size:18px;line-height:1.2}#designs button:not(.go){background:#14545e}#learn>div{width:min(460px,100%)}
 #stamp{position:fixed;z-index:3;left:0;right:0;top:15vh;margin:0;text-align:center;font:clamp(56px,17vw,132px)/1 "Permanent Marker","Marker Felt",cursive;color:#fff6e3;text-shadow:0 5px 0 #b7301a,0 0 26px rgba(120,20,8,.5);pointer-events:none;transform:rotate(-7deg);animation:slam .26s cubic-bezier(.2,1.6,.4,1)}@keyframes slam{from{transform:rotate(5deg) scale(2.6);opacity:0}}
+.tip{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;line-height:1.2;color:var(--ink)}.tip svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--sun);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tip[hidden]{display:none}
+#lookTip{position:fixed;z-index:2;left:50%;top:max(16px,env(safe-area-inset-top));height:40px;padding:0 16px;border-radius:20px;background:var(--panel);transform:translateX(-50%);white-space:nowrap;pointer-events:none;animation:tipin .3s ease-out}@keyframes tipin{from{opacity:0}}
 #oops{position:fixed;z-index:4;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:14px;text-align:center;background:var(--panel);border-radius:22px;padding:18px 20px;width:min(400px,calc(100% - 28px))}#oops p{margin:0;font-size:20px;font-weight:500;line-height:1.25}#oops .row button:not(.go){background:#14545e}#oops[hidden],#stamp[hidden],#why{display:none}
 button{font:500 16px/1 Gabarito,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--panel);border:0;border-radius:22px;height:44px;padding:0 16px;cursor:pointer;flex:none;white-space:nowrap}
 button:hover{background:#0d444d}
@@ -70,7 +72,7 @@ body[data-rush] #rail{display:grid}
 body[data-counter] #hud,body[data-counter] footer{display:none}body[data-counter] canvas#c{cursor:grab;touch-action:none}#rail li{transition:opacity .2s}#rail .wait{opacity:.25}
 #board h2{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05}#board p{margin:0;color:var(--soft);font-size:18px}
 #board .final{display:flex;align-items:baseline;gap:10px}#boardSum{font-size:76px;line-height:.9;color:var(--ink);font-variant-numeric:tabular-nums}#boardSum.hit{color:var(--sun);animation:hit .32s cubic-bezier(.2,1.8,.4,1)}
-@media(max-width:760px){#rail{left:50%;right:auto;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));height:44px;align-items:center;grid-template-columns:repeat(5,auto);gap:5px}#rail li{display:grid;place-items:center;grid-template-columns:auto;width:36px;height:36px;padding:0;border-radius:50%}#rail li span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#rail .next{transform:scale(1.15)}#rail b{font-size:16px}#board>div{padding:18px 16px}
+@media(max-width:760px){#lookTip{top:calc(max(14px,env(safe-area-inset-top)) + 48px)}#rail{left:50%;right:auto;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));height:44px;align-items:center;grid-template-columns:repeat(5,auto);gap:5px}#rail li{display:grid;place-items:center;grid-template-columns:auto;width:36px;height:36px;padding:0;border-radius:50%}#rail li span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#rail .next{transform:scale(1.15)}#rail b{font-size:16px}#board>div{padding:18px 16px}
 #stages{display:none}#result{gap:8px}#marks,#result .rest{display:none}#result.open #marks{display:grid}.card{grid-template-columns:1fr;justify-items:center;gap:8px}#total{font-size:72px}#why{display:block;height:32px;padding:0 12px;background:none;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}#result.open #why{display:none}#marks{width:100%}
 #result .row{width:100%}#result .row button{flex:1 1 auto;padding:0 12px}}
 body.pouring header{opacity:.25}
@@ -111,6 +113,7 @@ body.turn footer,body.fail footer{display:none}
 <section id="learn" class="sheet" role="dialog" aria-labelledby="learnHead" hidden><div>
   <h2 id="learnHead">Learn a design</h2><ul id="designs"></ul><div class="row"><button id="closeLearn">Close</button></div>
 </div></section>
+<p id="lookTip" class="tip" hidden></p>
 <p id="stamp" aria-live="assertive" hidden></p>
 <section id="oops" role="dialog" aria-labelledby="oopsLine" hidden><p id="oopsLine"></p><div class="row"><button id="retry" class="go">Try again</button><button id="evidence">Take a photo</button></div></section>
 <section id="board" role="dialog" aria-labelledby="boardHead" hidden><div>
@@ -130,6 +133,7 @@ body.turn footer,body.fail footer{display:none}
 </div></section>
 <section id="share" role="dialog" aria-label="Share your drink" hidden><div>
   <canvas id="card" role="img" tabindex="0" aria-label="A polaroid of your drink. Arrow keys change the angle."></canvas>
+  <p id="turnTip" class="tip"></p>
   <div class="row"><button id="send" class="go">Share picture</button><button id="copyShot" class="go">Copy picture</button><button id="toX">Post on X</button><button id="save">Save</button><button id="closeShare">Close</button></div>
   <p id="shareNote" aria-live="polite"></p>
 </div></section>
@@ -494,7 +498,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, ENTER=calm?.01
 const ptr={h:0,auto:true,x:0,y:-.3,down:false,seen:false,alt:false,ids:new Map()};
 
 const newState=()=>({calm:1,wrap:0,fill:TUNE.startFill,x:0,y:-.4,px:0,py:-.4,vx:0,vy:0,flow:0,lift:0,idle:0,shown:false,held:false,m:0,xv:0,hx:0,hd:0,he:0,ht:9,hw:12,hr:12,ha:.2,mid:0,ph:0,e1:0,cx:0,wig:0,push:0,ebb:0,far:-9,drawn:false,art:0,strokes:[],cuts:0,cutRun:0,cur:null,spill:0,over:false,lip:PI/2,drips:0,since:9,rest:0,lx:0,bud:9,budding:false,phase:'pour',t:0,poured:0,age:0,in:0,thud:0,ready:false,fin:null});
-const reset=()=>{closeCounter();if(st?.phase==='fail')cam.clearViewOffset();$('oops').hidden=$('stamp').hidden=true;retune(false);skill=null;ghost=null;ptr.down=false;st=newState();clearAll();S.uDrip.value.forEach(d=>d.set(0,0,0,0));document.body.className='';served.rotation.y=0;if(ptr.auto)ptr.h=0;st.lift=ptr.h;gaugeUi();coach()};
+const reset=()=>{closeCounter();if(st?.phase==='fail'||st?.look)cam.clearViewOffset();$('lookTip').hidden=true;canvas.style.cursor='';$('oops').hidden=$('stamp').hidden=true;retune(false);skill=null;ghost=null;ptr.down=false;st=newState();clearAll();S.uDrip.value.forEach(d=>d.set(0,0,0,0));document.body.className='';served.rotation.y=0;if(ptr.auto)ptr.h=0;st.lift=ptr.h;gaugeUi();coach()};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 // a stroke that began while the cup was still filling only counts if it went on to draw
@@ -661,15 +665,15 @@ const draw=dt=>{
   stream.visible=lipDrop.visible=vis&&st.flow>.03;
   if(stream.visible){const r=Math.sqrt(st.flow)*mix(.6,1,st.quiet??1)*mix(1.08,.7,ss(TUNE.slowAt-TUNE.ease,TUNE.slowAt+.05,st.fill))*mix(.58,.13,ss(0,.9,st.lift))*mix(1,C.zoom,.7);stream.position.set(X,ly-.05,Z);const d=new T.Vector3().subVectors(pitcher.position,stream.position),l=d.length();
     stream.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());stream.scale.set(r,l,r);lipDrop.position.copy(pitcher.position);lipDrop.scale.set(r*1.35,r*.9,r*1.7)}
-  if(st.phase==='fail')wreck();
+  if(st.phase==='fail')wreck();else if(st.phase==='done'&&!hud.skip)admire(dt);
   renderer.setRenderTarget(null);renderer.render(scene,cam); if((skill||hud.dirty)&&!hud.skip)hud.draw(dt);
 };
 let last=0,uiT=0; const DT=1/60;
 const advance=(dt,shown)=>{track();const n=Math.min(4,Math.max(1,Math.round(dt/DT)));if(ghost)for(let i=0;i<n*3&&st.phase==='pour';i++)step(DT);else for(let i=0;i<n;i++)step(Math.min(dt/n,1/45));draw(shown);sing();if((uiT+=dt)>.12){uiT=0;gaugeUi();coach()}};
 let slow=0,ratio=Math.min(devicePixelRatio,1.5);
 // Nothing on screen moves once the milk is still and your hand is too, so the picture can simply stay
-let awake=0; const wake_=()=>{awake=performance.now()}; for(const e of['pointermove','pointerdown','pointerup','resize','keydown','click'])addEventListener(e,wake_,{capture:true,passive:true});
-const still=t=>t-awake>1500&&!demo&&!(skill&&!skill.done)&&!hud.dirty&&!ghost&&st.in>2&&!(st.phase==='fail'&&(st.ft<4||st.view.held))&&!(st.busy>0)&&!(st.wetT>0)&&!st.over&&st.phase!=='turning'&&!(st.phase==='pour'&&st.ready)&&!ptr.down&&(!intro||introT>3&&!picked);
+let awake=0; const wake_=()=>{awake=performance.now()}; for(const e of['pointermove','pointerdown','pointerup','wheel','resize','keydown','click'])addEventListener(e,wake_,{capture:true,passive:true});
+const still=t=>t-awake>1500&&!demo&&!(skill&&!skill.done)&&!hud.dirty&&!ghost&&st.in>2&&!(st.phase==='fail'&&(st.ft<4||st.view.held))&&!(st.busy>0)&&!(st.wetT>0)&&!st.over&&st.phase!=='turning'&&!(st.phase==='done'&&st.t<TURN+TOUR+3)&&!(st.phase==='pour'&&st.ready)&&!ptr.down&&(!intro||introT>3&&!picked);
 const loop=t=>{requestAnimationFrame(loop);if(t-last<10.4)return; // fast screens: every other refresh is plenty
   const dt=Math.min(.1,(t-last)/1000||0);last=t;if(shot){shoot(dt);sing();return}if(counter){counterFrame(dt);sing();return}if(still(t)){sing();return}
   slow=dt>.021&&dt<.095?slow+dt:Math.max(0,slow-dt*2);if(slow>.3&&ratio>1){ratio=Math.max(1,ratio-.25);renderer.setPixelRatio(ratio);fit();slow=0} // ease off on slower GPUs
@@ -683,13 +687,16 @@ const aim=e=>{const y=e.clientY-(e.pointerType==='touch'?58:0),t=e.timeStamp/100
 const track=()=>{if(!hand.on||intro||demo||ghost||st.phase!=='pour')return;const k=AHEAD*(1-ss(.02,.05,performance.now()/1000-hand.t)),c=v=>clamp(v*k,-14,14);point(hand.x+c(hand.vx),hand.y+c(hand.vy))};
 const point=(px,py)=>{nd.set(px/W*2-1,1-py/Hh*2);ray.setFromCamera(nd,cam);plane.constant=-pool.y;
   if(ray.ray.intersectPlane(plane,hit)){[ptr.x,ptr.y]=toSim(hit.x,hit.z);ptr.seen=true}};
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(counter||st.phase==='fail')return;if(ghost)return;if(intro){const k=pickAt(e);if(k)pick(k);return}if(st.phase==='done'&&st.t>TURN+.25){if(!skill)reset();return}if(st.phase!=='pour')return;if(demo){demo=null;ptr.down=false;reset();return}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(counter||st.phase==='fail')return;if(ghost)return;if(intro){const k=pickAt(e);if(k)pick(k);return}if(st.phase==='done'){tap=tap||ptr.many||st.t<TURN+.25?null:{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),of:st};if(!tap)ptr.many=true;return}if(st.phase!=='pour')return;if(demo){demo=null;ptr.down=false;reset();return}
   if(e.pointerType!=='touch'&&e.button===2){ptr.alt=true;return}
   if(ptr.ids.size&&e.pointerType==='touch'){return}
   ptr.ids.set(e.pointerId,1);try{canvas.setPointerCapture(e.pointerId)}catch{} aim(e);st.x=st.px=ptr.x;st.y=st.py=ptr.y;st.xv=0;ptr.down=true;if(soundOn)wake()});
 canvas.addEventListener('pointermove',e=>{if(counter||st.phase==='fail')return;if(intro){hover=picked||e.pointerType==='touch'?null:pickAt(e);canvas.style.cursor=hover?'pointer':'default';aim(e);return}canvas.style.cursor='';if(demo||ghost)return;if(e.pointerType==='touch'&&!ptr.ids.has(e.pointerId))return;aim(e)});
 const up=e=>{const w=ptr.ids.get(e.pointerId);ptr.ids.delete(e.pointerId);if(e.type==='pointerup'&&e.pointerType!=='touch'&&e.button===2)ptr.alt=false;else if(w===1)ptr.down=false;};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
+let tap=null; // on a finished drink: short and still means pour another, anything else is looking around
+canvas.addEventListener('pointermove',e=>{if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;if(st.phase==='done'&&!rush&&!intro)canvas.style.cursor=e.buttons?'grabbing':'grab'});
+canvas.addEventListener('pointerup',e=>{const a=tap;tap=null;ptr.many=false;if(a&&a.id===e.pointerId&&a.of===st&&st.phase==='done'&&!skill&&!ghost&&performance.now()-a.t<400)reset()});canvas.addEventListener('pointercancel',()=>{tap=null;ptr.many=false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{ptr.down=ptr.alt=false;ptr.ids.clear()});
 addEventListener('keydown',e=>{if(e.key==='Shift')ptr.alt=true});
@@ -844,6 +851,17 @@ const grab=(el,of,moved=()=>{})=>{const P=new Map();let gap=0; // drag to walk r
     if(P.size>1){const[a,b]=[...P.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)o.z=clamp(o.z*g/gap,.75,2.6);gap=g}else{o.t-=dx*.009;o.l=clamp(o.l-dy*.007,HIGH,LOW)}o.held=true;moved()});
   for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>{P.delete(e.pointerId);gap=0});
   el.addEventListener('wheel',e=>{const o=of();if(!o)return;e.preventDefault();o.z=clamp(o.z*Math.exp(-e.deltaY*.0015),.75,2.6);o.held=true;moved()},{passive:false})};
+// The finished drink: the camera strolls round it once, to show that it can, and after that it is yours to turn
+const TOUR=5.2, REST=.47, looked=()=>{try{return!!localStorage.getItem('looked')}catch{return false}};
+const admire=dt=>{const t=st.t-TURN-.45;if(rush||t<=0)return;const v=st.look||(st.look=view(REST,0));
+  if(!v.held&&!calm){const u=clamp(t/TOUR,0,1),a=Math.sin(PI*u);v.t=.62*Math.sin(2*PI*u)*(1-.25*u);v.l=REST+.3*a*a;v.z=1+.16*a*a}
+  const tip=$('lookTip'),show=!v.held&&!looked()&&!document.querySelector('[role=dialog]:not([hidden])');if(tip.hidden===show)tip.hidden=!show;
+  if(v.held&&!v.told){v.told=true;try{localStorage.setItem('looked',1)}catch{}}
+  easeView(v,Math.min(dt,.05)*(v.held?1:.6));const P=cam.position.clone(),Q=cam.quaternion.clone(),e=calm?1:ease(clamp(t/1.1,0,1)),foot=duel&&!$('duel').hidden?$('duel'):$('result'),box=foot.getBoundingClientRect();
+  orbit(v,null,W,Hh,W<=760?98:58,Math.min(Hh*.5,box.height?Hh-box.top+4:20));
+  cam.position.lerpVectors(P,cam.position.clone(),e);cam.quaternion.slerpQuaternions(Q,cam.quaternion.clone(),e);cam.view.offsetX*=e;cam.view.offsetY*=e;cam.updateProjectionMatrix()};
+const TURNICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c0 2.500 3.600 4.500 8 4.500s8-2 8-4.500-3.600-4.500-8-4.500M12 5.500l-3 3 3 3"/></svg>', ZOOM=coarse?'Pinch':'Scroll';
+$('lookTip').innerHTML=TURNICON+`<span>Drag to look around. ${ZOOM} to zoom.</span>`;$('turnTip').innerHTML=TURNICON+`<span>Drag to turn it. ${ZOOM} to zoom.</span>`;
 let counter=null; // {items,view,age} while the rush is on show
 const showCounter=items=>{closeCounter();counter={items,view:view(.5,-.5),age:0};counter.view.t=0;counter.view.l=.66;items.forEach(o=>{o.up=30;o.g.visible=false;scene.add(o.g)});S.uWet.value=0;document.body.dataset.counter='on'};
 const closeCounter=()=>{if(!counter)return;counter.items.forEach(o=>o.g.removeFromParent());counter=null;delete document.body.dataset.counter;cam.clearViewOffset();bare(true);fit()};
@@ -852,7 +870,7 @@ const counterFrame=dt=>{const c=counter,t=c.age+=dt,v=c.view;c.items.forEach((o,
   if(!v.held&&!calm&&t>3)v.t=.32*Math.sin((t-3)*.35); easeView(v,Math.min(dt,.05)*(v.held?1:.25)); const box=$('board').firstElementChild.getBoundingClientRect(),phone=W<=760;
   lay(c.items.map(o=>o),W<Hh*1.05);const ups=c.items.map(o=>o.up);c.items.forEach(o=>o.g.position.y=0);orbit(v,c.items,W,Hh,phone?66:64,Math.min(Hh*.55,Hh-box.top+6),phone?0:Math.min(150,W*.12));c.items.forEach((o,i)=>o.g.position.y=ups[i]);
   bare(false);S.uWet.value=0;renderer.setRenderTarget(null);renderer.render(scene,cam)};
-grab(canvas,()=>counter?.view||(st.phase==='fail'&&!rush&&st.ft>1.4?st.view:null));
+grab(canvas,()=>counter?.view||(st.phase==='fail'&&!rush&&st.ft>1.4?st.view:st.phase==='done'&&!rush&&!shot&&!intro&&st.t>TURN+.45?st.look:null));
 
 /* ================= Crush the rush =================
    Five drinks on the rail, and what goes on top is up to you. Spill one and it scores nothing. Then all five on the counter, one score. */
@@ -902,7 +920,7 @@ const polaroid=()=>{ const c=$('card'),g=c.getContext('2d'),L=-410,T0=-635,S_=PW
   if(shot.names){g.beginPath();g.rect(L,T0,S_,Q);g.clip();g.textAlign='center';g.fillStyle='#fff6e3';g.shadowColor='rgba(2,20,24,.7)';g.shadowBlur=14;g.font=`50px ${MARKER}`;shot.items.forEach((o,i)=>{const p=o.g.position,a=shot.view.turn;look.set(p.x+Math.sin(a)*(o.saucer+1),0,p.z+Math.cos(a)*(o.saucer+1)).project(cam);g.fillText(shot.names[i],clamp(L+(look.x+1)/2*S_,L+130,L+S_-130),Math.min(T0+(1-look.y)/2*Q+34,T0+Q-22),300)})}
   g.restore()};
 let print=0; const later=()=>{shot.stale=true;clearTimeout(print);print=setTimeout(()=>shot&&!shot.moving&&redraw(),160)};
-const shoot=dt=>{if(!shot.frame)return;const m=easeView(shot.view,Math.min(dt,.05));if(m||shot.fresh){shot.fresh=false;polaroid()}if(m)later();shot.moving=m};
+const shoot=dt=>{if(!shot.frame)return;const w=shot.sway;if(w){if(shot.view.held)shot.sway=null;else{w.t+=dt;const u=clamp((w.t-.5)/2.6,0,1);shot.view.t=w.turn+.34*Math.sin(2*PI*u);if(u>=1){shot.view.t=w.turn;shot.sway=null}}}const m=easeView(shot.view,Math.min(dt,.05));if(m||shot.fresh){shot.fresh=false;polaroid()}if(m)later();shot.moving=m};
 grab($('card'),()=>shot?.view,()=>later());
 $('card').addEventListener('keydown',e=>{const o=shot?.view,k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!o||!k)return;e.preventDefault();o.t+=k[0];o.l=clamp(o.l+k[1],HIGH,LOW);later()});
 const file=()=>new Promise(r=>$('card').toBlob(b=>r(b&&new File([b],'latte-art.png',{type:'image/png'})),'image/png'));
@@ -910,9 +928,9 @@ let made=null, making=null; const redraw=()=>{Object.assign(shot.view,{turn:shot
 const tell=t=>{$('shareNote').textContent=t}, words=()=>shot.post;
 const canSend=()=>{try{return coarse&&!!made&&!!navigator.canShare&&navigator.canShare({files:[made]})}catch{return false}};
 const openShare=async s=>{await pen();if(shot)return;const o=shot={...s,view:view(s.items?.64:.62,s.items?-.08:-.32)};
-  if(s.items==='spill'){splash.visible=false;draw(0);o.view=view(1,.55)}else if(!s.items){st.t=TURN+1;draw(0)}else{s.items.forEach(d=>{d.was=[d.g.position.x,d.g.position.z];d.up=0;d.g.visible=true;scene.add(d.g)});lay(s.items,true)}
+  if(s.items==='spill'){splash.visible=false;draw(0);o.view=view(1,.55)}else if(!s.items){st.t=Math.max(st.t,TURN+1);draw(0)}else{s.items.forEach(d=>{d.was=[d.g.position.x,d.g.position.z];d.up=0;d.g.visible=true;scene.add(d.g)});lay(s.items,true)}
   o.frame=frame();renderer.setPixelRatio(1);renderer.setSize(PW_*FINE,PH_*FINE,false);await redraw();if(shot!==o)return;const phone=canSend();
-  $('send').hidden=!phone;$('copyShot').hidden=phone||!(window.ClipboardItem&&navigator.clipboard?.write);$('save').className=phone||!$('copyShot').hidden?'':'go';tell(`Drag the photo to change the angle. ${coarse?'Pinch':'Scroll'} to get closer.`);$('share').hidden=false;(phone?$('send'):$('copyShot').hidden?$('save'):$('copyShot')).focus({preventScroll:true})};
+  $('send').hidden=!phone;$('copyShot').hidden=phone||!(window.ClipboardItem&&navigator.clipboard?.write);$('save').className=phone||!$('copyShot').hidden?'':'go';tell('');$('lookTip').hidden=true;o.sway=calm?null:{t:0,turn:o.view.turn,lean:o.view.lean};$('share').hidden=false;(phone?$('send'):$('copyShot').hidden?$('save'):$('copyShot')).focus({preventScroll:true})};
 const closeShare=()=>{if(!shot)return;clearTimeout(print);$('share').hidden=true;if(!counter&&Array.isArray(shot.items))shot.items.forEach(d=>d.g.removeFromParent());shot=null;cam.clearViewOffset();renderer.setPixelRatio(ratio);fit();if(!counter){bare(true);draw(0)}};
 const saveShot=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(made);a.download='latte-art.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)};
 const copyShot=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':latest()})]);return true}catch{return false}};
