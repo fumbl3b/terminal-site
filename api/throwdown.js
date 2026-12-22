@@ -20,7 +20,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 function readPour(code) {
   if (typeof code !== 'string' || !CODE.test(code)) return null
   const b = bytes(code)
-  if (b[0] < 1 || b[0] > 3 || !CUPS[b[1]] || b[2] > 100 || b[3] > 40 || b.length < 5 + b[3]) return null
+  if (b[0] < 1 || b[0] > 4 || !CUPS[b[1]] || b[2] > 100 || b[3] > 40 || b.length < 5 + b[3]) return null
   const name = new TextDecoder().decode(b.subarray(4, 4 + b[3])).replace(/\p{C}/gu, '').trim().slice(0, 16)
   return { cup: b[1], score: b[2], name: name || 'Someone' }
 }
