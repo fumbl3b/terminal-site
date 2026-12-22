@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/barista/vs", "destination": "/api/throwdown" },
+    { "source": "/barista/vs.png", "destination": "/api/throwdown" }
+  ]
+}
