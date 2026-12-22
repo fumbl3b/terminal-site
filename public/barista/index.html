@@ -159,12 +159,15 @@ const TUNE={
   settle:.55,         // a steady pour stops folding after a moment and just blooms, so stacked hearts keep round shoulders
   edge:.87,           // how close to the rim milk may drift, in cup radii
   hold:.08,           // share of that push a steady, unwiggled pour gets
-  glide:1.0,          // how quickly that current fades (lower carries further)
+  glide:.85,          // how quickly that current fades (lower carries further)
   sink:1.0,           // how strongly a high stream pulls the surface under
   drag:.85,            // how much a high stream drags the surface along (the cut)
-  stir:.65, coast:.35, // how readily a wiggle sets the pitcher rocking, and how fast that dies once your hand stops
+  stir:.65, coast:1.1, // how readily a wiggle sets the pitcher rocking, and how fast that dies once your hand stops
   sway:.23,            // the least the pitcher rocks to each side once it gets going, in cup radii
   wrap:.09, wrapWig:-.03, // how fast the surface turns over and carries the layers around the cup; more when wiggled
+  shove:.5, fold:.11, // pushing a layer in: how hard the milk is driven forward, and how fast that turns the older layers around the cup
+  keep:.38,           // how freely a stacked heart still swells after a second or so of holding: low leaves room for the layers
+  raise:.36,          // how far the pitcher comes up by itself while you draw back; pushing in brings it down onto the milk
   gap:.18,            // how long that breath lasts
   leaf:.9,            // how much of that a wiggle takes back, so rosetta leaves stay slim
   rock:10.5,            // the quickest the pitcher will rock, in radians a second: slower gives fewer, bolder leaves
@@ -177,7 +180,7 @@ const TUNE={
   dip:.05,            // a lone heart gets a broader, softer pull to begin with
   pinch:1.35,         // how much more a lone heart is drawn in at the sides, for its point
   stem:.024,           // half width of the milk it lays, the spine the layers hang from
-  damp:2.2,           // how quickly foam stops moving
+  damp:1.8,           // how quickly foam stops moving
   core:.076,          // half width of a low stream, in cup radii
   wake:.36            // coffee folded in beside a moving low stream
 };
@@ -195,8 +198,8 @@ const CUPS={
 };
 let size='Latte',C=CUPS.Latte;
 // Choreographed pours (demonstrations and skill mode) were written against a stronger, steadier current than free pouring
-const LED={ease:.12,fine:.74,soft:1,wing:.3,wrapWig:-.05,settle:0,Latte:{slowAt:.55,quick:1.7,slow:.54,brim:.54,core:.082},Cortado:{quick:1.6,slow:.8}};
-const FREE={soft:TUNE.soft,wing:TUNE.wing,wrapWig:TUNE.wrapWig,settle:TUNE.settle};
+const LED={damp:2.2,glide:1,ease:.12,fine:.74,soft:1,wing:.3,wrapWig:-.05,settle:0,Latte:{slowAt:.55,quick:1.7,slow:.54,brim:.54,core:.082},Cortado:{quick:1.6,slow:.8}};
+const FREE={damp:TUNE.damp,glide:TUNE.glide,soft:TUNE.soft,wing:TUNE.wing,wrapWig:TUNE.wrapWig,settle:TUNE.settle};
 const retune=led=>{Object.assign(TUNE,FREE,C.tune);if(led)for(const k in LED)typeof LED[k]==='object'?k===size&&Object.assign(TUNE,LED[k]):TUNE[k]=LED[k]};
 
 /* Demonstration pours: a hand moving through timed steps. y runs away from the pitcher.
@@ -490,7 +493,7 @@ ring.renderOrder=1; ring.frustumCulled=false; scene.add(ring);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, ENTER=calm?.01:.5; let st; const TURN=calm?.02:1.5;
 const ptr={h:0,auto:true,x:0,y:-.3,down:false,seen:false,alt:false,ids:new Map()};
 
-const newState=()=>({calm:1,wrap:0,fill:TUNE.startFill,x:0,y:-.4,px:0,py:-.4,vx:0,vy:0,flow:0,lift:0,idle:0,shown:false,held:false,m:0,xv:0,hx:0,hd:0,he:0,ht:9,hw:12,ha:.2,mid:0,ph:0,e1:0,cx:0,wig:0,art:0,strokes:[],cuts:0,cutRun:0,cur:null,spill:0,over:false,lip:PI/2,drips:0,since:9,rest:0,lx:0,bud:9,budding:false,phase:'pour',t:0,poured:0,age:0,in:0,thud:0,ready:false,fin:null});
+const newState=()=>({calm:1,wrap:0,fill:TUNE.startFill,x:0,y:-.4,px:0,py:-.4,vx:0,vy:0,flow:0,lift:0,idle:0,shown:false,held:false,m:0,xv:0,hx:0,hd:0,he:0,ht:9,hw:12,hr:12,ha:.2,mid:0,ph:0,e1:0,cx:0,wig:0,push:0,ebb:0,far:-9,drawn:false,art:0,strokes:[],cuts:0,cutRun:0,cur:null,spill:0,over:false,lip:PI/2,drips:0,since:9,rest:0,lx:0,bud:9,budding:false,phase:'pour',t:0,poured:0,age:0,in:0,thud:0,ready:false,fin:null});
 const reset=()=>{closeCounter();if(st?.phase==='fail')cam.clearViewOffset();$('oops').hidden=$('stamp').hidden=true;retune(false);skill=null;ghost=null;ptr.down=false;st=newState();clearAll();S.uDrip.value.forEach(d=>d.set(0,0,0,0));document.body.className='';served.rotation.y=0;if(ptr.auto)ptr.h=0;st.lift=ptr.h;gaugeUi();coach()};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -510,33 +513,35 @@ const lastCut=dt=>{const f=st.fin,u=Math.min(1,(f.t+=dt)/f.T);if(f.t>f.T){st.cut
   return[mix(f.x0,f.x,ss(0,.3,u)),mix(f.y0,f.far,u),u<1,1]};
 // A full pitcher has weight. Wiggle it and it starts to rock: it takes up the beat and the middle of your wiggle but
 // swings at a pace and a width that lay good leaves, so small, quick or shaky hands still pour a rosetta. Stop and it
-// dies away over a swing or two. Hold still, or move with purpose, and it simply follows you.
+// dies away over a swing or two. A wide, easy wiggle needs no help, and the moment you head somewhere else it is yours.
+const height=()=>{const h=.3*ss(.5,.95,st.fill);return ghost&&ghost.ver<3?h:mix(h,0,st.push)+TUNE.raise*st.ebb*(1-h)};
 const swing=(x,dt)=>{ st.ht+=dt; let turn=0;
   if(!st.hd){if(Math.abs(x-st.he)>.018){st.hd=Math.sign(x-st.he);st.he=x;st.e1=x}}
   else if((x-st.he)*st.hd>0)st.he=x;
   else if(Math.abs(x-st.he)>.018){turn=st.hd;st.hd*=-1;
-    if(st.ht>.05&&st.ht<.8){const w=PI/st.ht;st.hw=mix(st.hw,clamp(w,8,TUNE.rock),.5);st.ha=mix(st.ha,Math.abs(st.he-st.e1)/2,.5);st.mid=st.m>.1?mix(st.mid,(st.he+st.e1)/2,.6):(st.he+st.e1)/2;
-      if(st.m<.1)st.ph=turn*PI/2;else if(w<TUNE.rock*1.15){let d=(turn*PI/2+w*.02-st.ph)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;st.ph+=d*.35}
+    if(st.ht>.05&&st.ht<.8){const w=PI/st.ht;st.hw=mix(st.hw,clamp(w,8,TUNE.rock),.5);st.hr=mix(st.hr,w,.5);st.ha=mix(st.ha,Math.abs(st.he-st.e1)/2,.5);st.mid=st.m>.1?mix(st.mid,(st.he+st.e1)/2,.6):(st.he+st.e1)/2;
+      if(st.m<.1)st.ph=turn*PI/2;else if(w<TUNE.rock*1.15){let d=(turn*PI/2+w*.02-st.ph)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;st.ph+=d*.6}
       st.m=Math.min(1,st.m+TUNE.stir)}
     st.e1=st.he;st.he=x;st.ht=0}
   // stop your hand once you have drawn back and the rocking settles at once: what pours next is a heart
   st.rest=Math.hypot(x-st.lx,st.vy*.3)<.012?st.rest+dt:0;st.lx+=(x-st.lx)*(1-Math.exp(-dt*12));
   if(st.m>.15&&st.rest>.22&&(st.y<-.42||st.fill>TUNE.serveAt-.14)&&st.cur&&st.cur.turns>=4){endStroke();st.m=0;st.wig=0;st.since=0;st.budding=true;st.mark=true}
   if(!st.held)st.m*=Math.exp(-dt*9);else if(st.ht>2.2*PI/Math.min(st.hw,TUNE.rock))st.m*=Math.exp(-dt*TUNE.coast*(1-.9*ss(.03,.09,-st.vy))); // drawing back keeps it going; a new press starts settled
-  st.ph+=st.hw*dt; const m=ss(.2,.8,st.m); if(st.m>.1&&st.ht>.35)st.mid+=(x-st.mid)*(1-Math.exp(-dt*5));
-  st.cx+=((st.m>.1?st.mid*ss(-.05,.2,Math.abs(st.mid)):x)-st.cx)*(1-Math.exp(-dt*9)); // a nearly centred rosetta is meant to be centred
+  const away=st.m>.02?ss(1.15,1.7,Math.abs(x-st.mid)/Math.max(st.ha,.09)):0, able=ss(.15,.22,st.ha)*(1-ss(TUNE.rock*1.1,TUNE.rock*1.5,st.hr)); st.m*=Math.exp(-dt*22*away);
+  st.ph+=st.hw*dt; const m=ss(.2,.8,st.m)*(1-away)*(1-able); if(st.m>.1&&(st.ht>.35||away))st.mid+=(x-st.mid)*(1-Math.exp(-dt*mix(5,30,away)));
+  st.cx+=((st.m>.1?st.mid*ss(-.05,.2,Math.abs(st.mid)):x)-st.cx)*(1-Math.exp(-dt*mix(9,40,away))); // a nearly centred rosetta is meant to be centred
   const room=Math.sqrt(Math.max(.01,.74-st.y*st.y)), A=Math.min(clamp(st.ha*1.15,TUNE.sway,.36),room*.62)*Math.min(1,st.m*1.3);
-  const to=mix(x,st.cx+A*Math.sin(st.ph),m), was=st.x; st.x+=(to-st.x)*(1-Math.exp(-dt*mix(38,45,m)));
+  const to=mix(x,st.cx+A*Math.sin(st.ph),m), was=st.x; st.x+=(to-st.x)*(1-Math.exp(-dt*mix(95,45,m)));
   const lim=Math.max(Math.abs(x),room);st.x=clamp(st.x,-lim,lim);st.xv=(st.x-was)/dt};
 const step=dt=>{
   const real=dt, led=skill&&!skill.done; dt*=led?follow(dt):C.pace; const V=demo||led||st.fin?1:C.pace;
   if(demo)lead(dt);
-  st.age+=dt; let want=ptr.down&&st.phase==='pour', tx_=ptr.x, ty=ptr.y, aimH=0; if(st.fin){[tx_,ty,want,aimH]=lastCut(dt)}else if(led){tx_=skill.x;ty=skill.y;want=skill.pour;ptr.h=skill.h}else if(ptr.auto&&!demo)ptr.h=.3*ss(.5,.95,st.fill); // close at first, easing up as the cup fills
-  if(ghost&&!st.fin){const g=ghostAt(ghost,ghost.t+=real);tx_=g[0];ty=g[1];want=!!g[2];ptr.h=g[3]?1:.3*ss(.5,.95,st.fill);if(!st.fin&&g[4]&&!ghost.bud){endStroke();st.wig=0;st.since=0;st.budding=true}ghost.bud=g[4];if(ghost.t>ghost.s.length/RATE+1.2&&!st.fin){serve(true);return}} // a pour that never filled the cup still gets served
+  st.age+=dt; let want=ptr.down&&st.phase==='pour', tx_=ptr.x, ty=ptr.y, aimH=0; if(st.fin){[tx_,ty,want,aimH]=lastCut(dt)}else if(led){tx_=skill.x;ty=skill.y;want=skill.pour;ptr.h=skill.h}else if(ptr.auto&&!demo)ptr.h=height(); // close at first, easing up as the cup fills
+  if(ghost&&!st.fin){const g=ghostAt(ghost,ghost.t+=real);tx_=g[0];ty=g[1];want=!!g[2];ptr.h=g[3]?1:height();if(!st.fin&&g[4]&&!ghost.bud){endStroke();st.wig=0;st.since=0;st.budding=true}ghost.bud=g[4];if(ghost.t>ghost.s.length/RATE+1.2&&!st.fin){serve(true);return}} // a pour that never filled the cup still gets served
   const letGo=st.held&&!want&&!st.fin; st.held=want;
   if(letGo&&!demo&&!led&&st.phase==='pour'&&st.fill>=TUNE.serveAt){endStroke();if(st.cut||!st.strokes.length||isSwan())serve();else{startCut();[tx_,ty,want,aimH]=lastCut(dt)}}
   st.idle=want||st.flow>.05||st.over?0:st.idle+dt; if(!demo&&!led&&!st.fin&&st.phase==='pour'&&st.cut&&st.fill>=.6&&st.idle>.5*C.pace)serve();
-  const e=1-Math.exp(-dt*30); st.px=st.x;st.py=st.y; st.y+=(ty-st.y)*e;
+  const e=1-Math.exp(-dt*(demo||led||st.fin?30:70)); st.px=st.x;st.py=st.y; st.y+=(ty-st.y)*e;
   if(ghost&&!st.fin){st.x=tx_;st.y=ty;st.m=st.wig>.4?1:0}else if(demo||led||st.fin){st.x+=(tx_-st.x)*e;st.xv=0;st.m=0}else swing(tx_,dt/C.pace);
   if(!demo&&!led&&!ghost&&!st.fin&&st.phase==='pour')record(real,want);
   const vx=(st.x-st.px)/dt, vy=(st.y-st.py)/dt; st.vx=vx*V;st.vy=vy*V; const sp=Math.hypot(vx,vy), hand=sp*V;
@@ -548,22 +553,29 @@ const step=dt=>{
   // the last stretch is about nerve, not drawing: the volume keeps climbing, the surface hardly stirs
   // except for one last heart, which gets its moment before the surface goes quiet
   const calm_=st.fin||demo||led?1:Math.max(1-TUNE.hush*ss(TUNE.serveAt-.05,TUNE.serveAt+.03,st.fill),TUNE.heart*(1-ss(1.6,2.6,st.bud))); st.quiet=calm_;
+  // Stacking: push forward and the milk is driven into the layers ahead, which open up and fold around the cup. Draw
+  // back without lifting and the next push starts a layer of its own.
+  const free=!demo&&!led&&!st.fin&&(!ghost||ghost.ver>2), steady=1-ss(.3,.75,st.wig), firm=free&&st.flow>.3&&st.lift<.4&&st.strokes.length+(st.cur?.d>.25?1:0)>0;
+  st.push+=((firm&&st.strokes.length?ss(.05,.3,vy)*steady:0)-st.push)*(1-Math.exp(-dt*(vy>.05?16:3.2)));
+  if(firm&&steady>.5){st.far=Math.max(st.far,st.y);if(st.y<st.far-.09)st.drawn=true;if(st.drawn&&vy>.07){st.drawn=false;st.far=st.y;endStroke();st.since=0}}else{st.far=-9;st.drawn=false}
+  st.ebb+=((free?ss(.05,.3,-vy)*mix(.25,1,steady):0)-st.ebb)*(1-Math.exp(-dt*(st.push>.2?20:8)));
+  const ebb=firm&&st.drawn?1-.85*steady:1, room=free&&st.strokes.length?mix(1,TUNE.keep,ss(.8,2,st.since)*steady):1;
   // close: milk lies on top and draws. far: a thin stream dives under and pulls the surface after it
   const thin=ss(0,.75,st.lift), low=(1-ss(.3,.68,st.lift))*ss(TUNE.drawFrom,TUNE.drawFull,st.fill), hi=ss(.4,.8,st.lift), on=want&&inCup?st.flow:0; // nothing trails behind once you let go
   const k=Math.min(1,.96/Math.max(1e-6,Math.hypot(st.x,st.y))), k0=Math.min(1,.96/Math.max(1e-6,Math.hypot(st.px,st.py)));
   U.uDt.value=dt; U.uEdge.value=mix(TUNE.edge-.06,TUNE.edge,ss(.4,.8,st.fill)); if(st.over)U.uEdge.value=1.4; st.wig+=((st.flow>.1?Math.abs(vx*V):0)-st.wig)*(1-Math.exp(-dt*3.5)); const back=ss(.2,-.55,st.y)*mix(TUNE.hold,1,ss(.35,1.3,st.wig))*(1-.75*ss(.08,.4,st.lift))*mix(1,TUNE.wing,ss(.5,.85,st.fill)); // strongest while the cup is shallow
   // a wiggle drives the current; a steady hold blooms
-  U.uDamp.value=mix(mix(TUNE.damp,TUNE.glide,back),8,hi*ss(.15,.6,st.art)); U.uA.value.set(st.px*k0,st.py*k0); U.uB.value.set(st.x*k,st.y*k);
+  U.uDamp.value=mix(mix(mix(TUNE.damp,TUNE.glide,back),.8,st.push),8,hi*ss(.15,.6,st.art)); U.uA.value.set(st.px*k0,st.py*k0); U.uB.value.set(st.x*k,st.y*k);
   st.art+=on*low*dt; const art=ss(.15,.6,st.art); // a high stream only cuts once there is a pattern to cut
-  U.uS.value=on*(calm_*low*mix(1.1,.25,thin)*TUNE.spread*mix(1.1,TUNE.fine,late)-hi*TUNE.sink*art*ss(.4,1.1,hand)*(st.fin?mix(1,TUNE.pinch,st.fin.solo):1));
+  U.uS.value=on*(calm_*low*ebb*room*(1-.35*st.push)*mix(1.1,.25,thin)*TUNE.spread*mix(1.1,TUNE.fine,late)-hi*TUNE.sink*art*ss(.4,1.1,hand)*(st.fin?mix(1,TUNE.pinch,st.fin.solo):1));
   const vm=Math.min(1,4/Math.max(sp,1e-6))*mix(1,ss(.95,.76,Math.hypot(st.x,st.y)),hi), grip=on>0.02;
   const fin=st.fin||demo&&st.slice, drag=fin?TUNE.cut:TUNE.drag; // the finishing stroke joins; any other high stream draws
-  U.uTarget.value.set(vx*vm*(calm_*low*(.12+.14*ss(.2,.8,st.m))+hi*drag),vy*vm*(calm_*low*.12+hi*drag)+calm_*mix(1,TUNE.soft,late)*st.flow*(low*mix(1.1,.5,thin)*(TUNE.jet+TUNE.reach*back)+(1-low)*(1-art)*.35));
-  st.wrap+=(calm_*mix(1,TUNE.soft,late)*on*low*(1-Math.max(.75*st.calm,TUNE.settle*ss(.7,1.7,st.since)*(1-ss(.2,1,st.wig))))*(TUNE.wrap+TUNE.wrapWig*ss(.2,1.2,st.wig))*(1-.8*ss(.1,.4,Math.abs(st.cx)))-st.wrap)*(1-Math.exp(-dt*(on>.05?3:st.fin?6:1.6))); U.uWrap.value=st.wrap;
-  U.uFan.value=1-hi; U.uTail.value=st.fin&&st.fin.t<st.fin.T?mix(TUNE.notch,TUNE.deep,st.fin.solo)*(1-ss(0,.4,st.fin.t/st.fin.T)):0; U.uRound.value=TUNE.round*(1-TUNE.leaf*ss(.2,1,st.wig)); U.uGrip.value=grip?mix(16,55,hi*art):0; U.uGripR.value=mix(.1,.05,hi*art)+(st.fin?TUNE.dip*st.fin.solo*(1-ss(.05,.4,st.fin.t/st.fin.T)):0);
+  U.uTarget.value.set(vx*vm*(calm_*low*(.12+.14*ss(.2,.8,st.m))+hi*drag),vy*vm*(calm_*low*.12+hi*drag)+calm_*mix(1,TUNE.soft,late)*st.flow*(low*mix(1.1,.5,thin)*(TUNE.jet+TUNE.reach*back)+(1-low)*(1-art)*.35)+calm_*low*st.push*TUNE.shove);
+  st.wrap+=(calm_*mix(1,TUNE.soft,late)*on*low*(1-Math.max(.75*st.calm,TUNE.settle*ss(.7,1.7,st.since)*(1-ss(.2,1,st.wig))))*(TUNE.wrap+TUNE.wrapWig*ss(.2,1.2,st.wig))*(1-.8*ss(.1,.4,Math.abs(st.cx)))+calm_*on*low*st.push*TUNE.fold-st.wrap)*(1-Math.exp(-dt*(st.push>.2?9:on>.05?3:st.fin?6:1.6))); U.uWrap.value=st.wrap;
+  U.uFan.value=1-hi; U.uTail.value=st.fin&&st.fin.t<st.fin.T?mix(TUNE.notch,TUNE.deep,st.fin.solo)*(1-ss(0,.4,st.fin.t/st.fin.T)):0; U.uRound.value=TUNE.round*(1-TUNE.leaf*ss(.2,1,st.wig)); U.uGrip.value=grip?mix(16,55,hi*art):0; U.uGripR.value=mix(.1+.06*st.push,.05,hi*art)+(st.fin?TUNE.dip*st.fin.solo*(1-ss(.05,.4,st.fin.t/st.fin.T)):0);
   U.uCore.value=mix(.3,1,calm_)*mix(1,.86,late)*mix(mix(TUNE.core*1.2,.03,thin),fin?TUNE.stem:.017,hi);
-  U.uWhite.value=on>.03?105*low*low+70*hi*hi*art*(fin?1.6:ss(.4,1,hand))*ss(.76,.6,Math.hypot(st.x,st.y)):0;
-  U.uWake.value=on>.03?70*TUNE.wake*calm_*low*Math.max(ss(.8,1.9,hand),want?1-ss(.03,.16,st.since):0):0;
+  U.uWhite.value=on>.03?105*low*low*ebb+70*hi*hi*art*(fin?1.6:ss(.4,1,hand))*ss(.76,.6,Math.hypot(st.x,st.y)):0;
+  U.uWake.value=on>.03?70*TUNE.wake*calm_*low*Math.max(.5*st.push,ss(.8,1.9,hand),want?1-ss(.03,.16,st.since):0):0;
   // Each new press after the first dives before it floats: a breath of coffee comes up ahead of the milk, outlining
   // the new heart and shouldering the older ones out around the cup
   const gap=st.strokes.length&&on>.03&&low>.3&&st.since<TUNE.gap; U.uGap.value=gap?.9:0; if(gap)U.uWhite.value=0;
@@ -653,19 +665,23 @@ const draw=dt=>{
   renderer.setRenderTarget(null);renderer.render(scene,cam); if((skill||hud.dirty)&&!hud.skip)hud.draw(dt);
 };
 let last=0,uiT=0; const DT=1/60;
-const advance=(dt,shown)=>{const n=Math.min(4,Math.max(1,Math.round(dt/DT)));if(ghost)for(let i=0;i<n*3&&st.phase==='pour';i++)step(DT);else for(let i=0;i<n;i++)step(Math.min(dt/n,1/45));draw(shown);sing();if((uiT+=dt)>.12){uiT=0;gaugeUi();coach()}};
+const advance=(dt,shown)=>{track();const n=Math.min(4,Math.max(1,Math.round(dt/DT)));if(ghost)for(let i=0;i<n*3&&st.phase==='pour';i++)step(DT);else for(let i=0;i<n;i++)step(Math.min(dt/n,1/45));draw(shown);sing();if((uiT+=dt)>.12){uiT=0;gaugeUi();coach()}};
 let slow=0,ratio=Math.min(devicePixelRatio,1.5);
 // Nothing on screen moves once the milk is still and your hand is too, so the picture can simply stay
 let awake=0; const wake_=()=>{awake=performance.now()}; for(const e of['pointermove','pointerdown','pointerup','resize','keydown','click'])addEventListener(e,wake_,{capture:true,passive:true});
 const still=t=>t-awake>1500&&!demo&&!(skill&&!skill.done)&&!hud.dirty&&!ghost&&st.in>2&&!(st.phase==='fail'&&(st.ft<4||st.view.held))&&!(st.busy>0)&&!(st.wetT>0)&&!st.over&&st.phase!=='turning'&&!(st.phase==='pour'&&st.ready)&&!ptr.down&&(!intro||introT>3&&!picked);
 const loop=t=>{requestAnimationFrame(loop);if(t-last<10.4)return; // fast screens: every other refresh is plenty
   const dt=Math.min(.1,(t-last)/1000||0);last=t;if(shot){shoot(dt);sing();return}if(counter){counterFrame(dt);sing();return}if(still(t)){sing();return}
-  slow=dt>.021&&dt<.095?slow+dt:Math.max(0,slow-dt*2);if(slow>.6&&ratio>1){ratio=Math.max(1,ratio-.25);renderer.setPixelRatio(ratio);fit();slow=0} // ease off on slower GPUs
+  slow=dt>.021&&dt<.095?slow+dt:Math.max(0,slow-dt*2);if(slow>.3&&ratio>1){ratio=Math.max(1,ratio-.25);renderer.setPixelRatio(ratio);fit();slow=0} // ease off on slower GPUs
   advance(dt,dt);};
 
 /* ================= Input ================= */
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),nd=new T.Vector2();
-const aim=(e)=>{const lift=e.pointerType==='touch'?58:0;nd.set(e.clientX/W*2-1,1-(e.clientY-lift)/Hh*2);ray.setFromCamera(nd,cam);plane.constant=-pool.y;
+const hand={x:0,y:0,vx:0,vy:0,t:0,on:false}, AHEAD=.014; // a screen is always a frame behind the finger, so aim where it will be
+const aim=e=>{const y=e.clientY-(e.pointerType==='touch'?58:0),t=e.timeStamp/1000,d=t-hand.t;
+  if(e.type==='pointermove'&&hand.on&&d<.06){if(d>.002){hand.vx=mix(hand.vx,(e.clientX-hand.x)/d,.6);hand.vy=mix(hand.vy,(y-hand.y)/d,.6);hand.x=e.clientX;hand.y=y;hand.t=t}}else Object.assign(hand,{x:e.clientX,y,vx:0,vy:0,t});hand.on=true;point(hand.x,hand.y)};
+const track=()=>{if(!hand.on||intro||demo||ghost||st.phase!=='pour')return;const k=AHEAD*(1-ss(.02,.05,performance.now()/1000-hand.t)),c=v=>clamp(v*k,-14,14);point(hand.x+c(hand.vx),hand.y+c(hand.vy))};
+const point=(px,py)=>{nd.set(px/W*2-1,1-py/Hh*2);ray.setFromCamera(nd,cam);plane.constant=-pool.y;
   if(ray.ray.intersectPlane(plane,hit)){[ptr.x,ptr.y]=toSim(hit.x,hit.z);ptr.seen=true}};
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(counter||st.phase==='fail')return;if(ghost)return;if(intro){const k=pickAt(e);if(k)pick(k);return}if(st.phase==='done'&&st.t>TURN+.25){if(!skill)reset();return}if(st.phase!=='pour')return;if(demo){demo=null;ptr.down=false;reset();return}
   if(e.pointerType!=='touch'&&e.button===2){ptr.alt=true;return}
@@ -915,17 +931,17 @@ $('shareRush').onclick=()=>{const sum=rush.orders.reduce((a,o)=>a+o.score,0);ope
 const RATE=15, LIMIT=RATE*60;
 const record=(dt,on)=>{const r=st.rec||(st.rec={t:0,s:[]});if(!on&&!r.s.length)return;if(st.mark){r.mark=1;st.mark=false}
   while(r.t>=r.s.length/RATE&&r.s.length<LIMIT){r.s.push([st.x,st.y,on?1:0,ptr.alt?1:0,r.mark||0]);r.mark=0}r.t+=dt};
-const pack=(s,score,name)=>{const n=new TextEncoder().encode(name).slice(0,40),b=new Uint8Array(4+n.length+s.length*3);b[0]=2;b[1]=Object.keys(CUPS).indexOf(size);b[2]=score;b[3]=n.length;b.set(n,4);let o=4+n.length;
+const pack=(s,score,name)=>{const n=new TextEncoder().encode(name).slice(0,40),b=new Uint8Array(4+n.length+s.length*3);b[0]=3;b[1]=Object.keys(CUPS).indexOf(size);b[2]=score;b[3]=n.length;b.set(n,4);let o=4+n.length;
   for(const[x,y,p,h,m]of s){const v=(Math.round(clamp((x+1.6)/3.2,0,1)*2047)<<13|Math.round(clamp((y+1.6)/3.2,0,1)*1023)<<3|p<<2|h<<1|m)>>>0;b[o++]=v>>>16&255;b[o++]=v>>>8&255;b[o++]=v&255}
   let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const unpack=t=>{try{const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),cup=Object.keys(CUPS)[b[1]],n=b[3];if(b[0]!==1&&b[0]!==2||!cup||b[2]>100||n>40)return null;
+const unpack=t=>{try{const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),cup=Object.keys(CUPS)[b[1]],n=b[3];if(b[0]<1||b[0]>3||!cup||b[2]>100||n>40)return null;
   const s=[];for(let o=4+n;o+2<b.length&&s.length<LIMIT;o+=3){const v=b[o]<<16|b[o+1]<<8|b[o+2];s.push([(v>>>13)/2047*3.2-1.6,(v>>>3&1023)/1023*3.2-1.6,v>>>2&1,v>>>1&1,v&1])}
-  return s.length>8?{cup,old:b[0]===1,score:b[2],name:new TextDecoder().decode(b.slice(4,4+n)).replace(/[\u0000-\u001f]/g,'').trim().slice(0,16)||'Someone',s}:null}catch{return null}};
+  return s.length>8?{cup,old:b[0]===1,ver:b[0],score:b[2],name:new TextDecoder().decode(b.slice(4,4+n)).replace(/[\u0000-\u001f]/g,'').trim().slice(0,16)||'Someone',s}:null}catch{return null}};
 const ghostAt=(g,t)=>{const s=g.s,x=t*RATE,i=Math.floor(x),u=x-i,a=s[Math.min(i,s.length-1)],b=s[Math.min(i+1,s.length-1)];if(i>=s.length)return[a[0],a[1],0,0,0];
   if(!a[2]||!b[2])return[mix(a[0],b[0],u),mix(a[1],b[1],u),a[2],a[3],a[4]];
   const p=i&&s[i-1][2]?s[i-1]:a,q=s[i+2]?.[2]?s[i+2]:b,c=k=>.5*(2*a[k]+(b[k]-p[k])*u+(2*p[k]-5*a[k]+4*b[k]-q[k])*u*u+(3*a[k]-p[k]-3*b[k]+q[k])*u*u*u);return[c(0),c(1),a[2],a[3],a[4]]};
 const duelCard=(head,line,go)=>{$('duelHead').textContent=head;$('duelLine').textContent=line;$('duelGo').textContent=go;$('duel').hidden=false};
-const replay=()=>{reset();ghost={s:duel.s,old:duel.old,t:0};ptr.seen=true;document.body.dataset.duel='watch';duelCard(`${duel.name} threw down`,`${duel.cup}, ${duel.score} out of 100. Here’s how they poured it.`,'Skip to my turn')};
+const replay=()=>{reset();ghost={s:duel.s,old:duel.old,ver:duel.ver,t:0};if(duel.ver<3)Object.assign(TUNE,{damp:LED.damp,glide:LED.glide});ptr.seen=true;document.body.dataset.duel='watch';duelCard(`${duel.name} threw down`,`${duel.cup}, ${duel.score} out of 100. Here’s how they poured it.`,'Skip to my turn')};
 const ghostDone=()=>{duel.k=st.name;duel.item?.drop();duel.item=keep();duel.pic=photo();
   if(Math.abs(st.score-duel.score)>12)duel.score=st.score; // the pour speaks for itself
   document.body.className='turn';duelCard(`Beat ${duel.score}`,`${duel.name} poured a ${duel.cup.toLowerCase()}: ${duel.k.toLowerCase()}.`,'My turn')};
